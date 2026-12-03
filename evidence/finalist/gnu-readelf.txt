@@ -1,0 +1,11 @@
+report.elf
+ 0x0000000000000001 (NEEDED)             Shared library: [libstatus.so.1]
+ 0x0000000000000000 (NULL)               0x0
+provider.elf
+ 0x000000000000000e (SONAME)             Library soname: [libstatus.so.1]
+ 0x0000000000000000 (NULL)               0x0
+unnamed.elf
+ 0x0000000000000000 (NULL)               0x0
+other.elf
+ 0x000000000000000e (SONAME)             Library soname: [libstatus.so.2]
+ 0x0000000000000000 (NULL)               0x0

@@ -1,0 +1,7 @@
+Offset Size Entry Name
+0 50 ---- Image-header mountpoint=/lab
+100 890 ---- report.so
+a00 790 ---- good
+1200 790 ---- other
+---- 4 ---- libstatus.so.1 -> good
+1a00 44 ---- Image-trailer

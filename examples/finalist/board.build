@@ -1,0 +1,5 @@
+# Independent reduced data case for two attribute values in the QNX Pi 5 BSP.
+[perms=4755 uid=0] /bin/login=login
+[perms=0644 uid=0] /etc/passwd={
+lab-user
+}

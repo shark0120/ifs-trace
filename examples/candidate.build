@@ -1,0 +1,12 @@
+# Candidate: the early logger launch was accidentally removed.
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot LD_LIBRARY_PATH=/proc/boot procnto-smp-instr
+}
+[+script] .script = {
+    display_msg Starting the lab image
+}
+/sbin/slogger2=slogger2
+libc.so.6
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+[+optional] /etc/telemetry.conf=examples/payload/telemety.conf

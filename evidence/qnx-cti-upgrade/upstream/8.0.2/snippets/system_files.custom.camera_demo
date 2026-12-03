@@ -1,0 +1,49 @@
+
+[type=file uid=0 gid=0 perms=0644] etc/system/config/usb_camera.conf=etc/system/config/usb_camera.conf
+[type=file uid=0 gid=0 perms=0644] etc/system/config/camera_module3.conf=etc/system/config/camera_module3.conf
+[type=file uid=0 gid=0 perms=0644] etc/system/config/camera_module3_bayer.conf=etc/system/config/camera_module3_bayer.conf
+[type=file uid=0 gid=0 perms=0644] etc/system/config/sensor_demo.conf=etc/system/config/sensor_demo.conf
+[type=file uid=0 gid=0 perms=0644] etc/system/config/u3v_camera.conf=etc/system/config/u3v_camera.conf
+# <com.qnx.qnx800.target.sf.base>
+[type=file uid=0 gid=0 perms=0755] bin/sensor=bin/sensor
+[type=file uid=0 gid=0 perms=0755] bin/camera_example1_callback=usr/bin/camera_example1_callback
+[type=file uid=0 gid=0 perms=0755] bin/camera_example2_events=usr/bin/camera_example2_events
+[type=file uid=0 gid=0 perms=0755] bin/camera_example3_viewfinder=usr/bin/camera_example3_viewfinder
+[type=file uid=0 gid=0 perms=0755] bin/camera_example6_egl_viewfinder=usr/bin/camera_example6_egl_viewfinder
+[type=file uid=0 gid=0 perms=0755] bin/camera_mux=usr/bin/camera_mux
+[type=file uid=0 gid=0 perms=0755] lib/libsensor_utils.so.1=usr/lib/libsensor_utils.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libsensor_utils.so=libsensor_utils.so.1
+
+# <com.qnx.qnx800.target.sf.camera.usb>
+[type=file uid=0 gid=0 perms=0755] lib/libusb_external_camera.so.1=usr/lib/libusb_external_camera.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libusb_external_camera.so=libusb_external_camera.so.1
+
+# <com.qnx.qnx800.target.sf.camapi>
+[type=file uid=0 gid=0 perms=0755] lib/libcamapi.so.1=usr/lib/libcamapi.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libcamapi.so=libcamapi.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libcamapi_video.so.1=usr/lib/libcamapi_video.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libcamapi_video.so=libcamapi_video.so.1
+
+# <com.qnx.qnx800.target.sf.sensor>
+[type=file uid=0 gid=0 perms=0755] lib/libsensor.so.1=usr/lib/libsensor.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libsensor.so=libsensor.so.1
+
+# <com.qnx.qnx800.target.sf.hw.rpi4>
+[type=file uid=0 gid=0 perms=0755] bin/bcm-rpi4-vchiq=usr/bin/bcm-rpi4-vchiq
+[type=file uid=0 gid=0 perms=0755] bin/bcm-rpi4-vcsm=usr/bin/bcm-rpi4-vcsm
+[type=file uid=0 gid=0 perms=0755] bin/rpi4-debayer-example=usr/bin/rpi4-debayer-example
+[type=file uid=0 gid=0 perms=0755] bin/rpi4-isp-tuning-example=usr/bin/rpi4-isp-tuning-example
+[type=file uid=0 gid=0 perms=0755] lib/libimx708_external_camera.so.1=usr/lib/libimx708_external_camera.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libimx708_external_camera.so=libimx708_external_camera.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libbcm_rpi4_isp.so.1=usr/lib/libbcm_rpi4_isp.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libbcm_rpi4_isp.so=libbcm_rpi4_isp.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libbcm_rpi4_mbox_interface.so.1=usr/lib/libbcm_rpi4_mbox_interface.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libbcm_rpi4_mbox_interface.so=libbcm_rpi4_mbox_interface.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libbcm_rpi4_mmal.so.1=usr/lib/libbcm_rpi4_mmal.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libbcm_rpi4_mmal.so=libbcm_rpi4_mmal.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libbcm_rpi4_vchiq_interface.so.1=usr/lib/libbcm_rpi4_vchiq_interface.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libbcm_rpi4_vchiq_interface.so=libbcm_rpi4_vchiq_interface.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libbcm_rpi4_vcsm_interface.so.1=usr/lib/libbcm_rpi4_vcsm_interface.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libbcm_rpi4_vcsm_interface.so=libbcm_rpi4_vcsm_interface.so.1
+[type=file uid=0 gid=0 perms=0755] lib/libsensor_platform_broadcom.so.1=usr/lib/libsensor_platform_broadcom.so.1
+[type=link uid=0 gid=0 perms=0755] lib/libsensor_platform_broadcom.so=libsensor_platform_broadcom.so.1

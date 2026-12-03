@@ -1,0 +1,2 @@
+[uid=0 perms=0755] /lab/report.so=report.elf
+/lab/libstatus.so.1=provider.elf

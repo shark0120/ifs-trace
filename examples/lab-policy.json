@@ -1,0 +1,4 @@
+{
+  "required_paths": ["/proc/boot/slogger2", "/etc/telemetry.conf"],
+  "required_launches": ["/proc/boot/slogger2"]
+}

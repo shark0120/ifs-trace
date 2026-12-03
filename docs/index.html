@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace a Pi 4 camera startup · IFS Trace codelab</title>
+<style>
+:root{color-scheme:light;--ink:#18312d;--muted:#445a53;--green:#16564b;--paper:#f6f5ee;--line:#c7d0c6}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main,header,footer{max-width:1060px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+header{padding-block:42px 26px;border-top:6px solid var(--green)}header p{max-width:66ch}h1,h2{line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(36px,6vw,67px);margin:9px 0}h2{font-size:clamp(25px,4vw,34px);margin:0 0 11px}a{color:var(--green);text-underline-offset:3px}
+.byline,.label{font-weight:650;color:var(--green)}.layout{display:grid;grid-template-columns:170px minmax(0,1fr);gap:36px}
+nav{position:sticky;top:1rem;align-self:start;border-top:2px solid var(--green);padding-top:.65rem}nav strong{display:block}nav ol{padding-left:1.45rem;margin:.5rem 0}nav li{margin:.38rem 0}article{min-width:0}
+section{border-top:1px solid var(--line);padding:28px 0 34px}p{margin:.65rem 0}code,pre{font-family:Consolas,"Courier New",monospace}code{overflow-wrap:anywhere}
+.cmd{background:#183530;color:#f4faf5;border-radius:6px;overflow:hidden;margin:.85rem 0}.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;border-bottom:1px solid #506a61;color:#c5e1d4;font-size:13px}
+button{background:transparent;color:inherit;border:1px solid #9ab8aa;border-radius:4px;padding:5px 12px;cursor:pointer;font:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #c28123;outline-offset:2px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(13px,1.5vw,16px);line-height:1.5}.cmd pre{padding:14px}
+details{border-left:3px solid #87a894;padding:4px 0 4px 13px;margin:.7rem 0}summary{cursor:pointer;font-weight:650;color:var(--green)}.output{background:#e9eee5;padding:10px;margin:.55rem 0}
+footer{padding-block:20px 40px;border-top:1px solid var(--line);font-size:15px}footer p{max-width:85ch}#download[hidden]{display:none}
+@media(max-width:720px){header{padding-top:24px}.layout{display:block}nav{position:static;border-bottom:1px solid var(--line);padding-bottom:9px}nav ol{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;padding-left:1.45rem}nav li{margin:0 .35rem 0 0}section{padding-block:24px}}
+</style>
+</head>
+<body>
+<header>
+<div class="byline">IFS Trace · QNX 8.0 host codelab</div>
+<h1>Trace a Pi 4 camera startup</h1>
+<p>A teammate asks whether the sensor program and its configuration are in the proposed system partition. Follow one startup command through two published QNX source fragments, then test how much you can still prove with one fragment missing.</p>
+<p><strong>Allow about 10 minutes.</strong> Use Windows PowerShell or PowerShell 7, Python 3.10 or newer available as <code>python</code>, and the extracted IFS Trace source directory. The lab runs offline on your host.</p>
+</header>
+<main class="layout">
+<nav aria-label="Lesson steps"><strong>In this lab</strong><ol>
+<li><a href="#prepare">Prepare</a></li><li><a href="#operand">Read the startup</a></li><li><a href="#trace">Trace both files</a></li><li><a href="#omit">Omit a fragment</a></li><li><a href="#challenge">Try the USB case</a></li></ol></nav>
+<article>
+<section id="prepare"><h2>Prepare the source set</h2>
+<p>Extract the ZIP. Open PowerShell in a separate, empty writable folder. Keep that shell open for all five steps. When prompted, paste the path of the extracted folder containing <code>ifstrace.py</code>, without surrounding quotes.</p>
+<div class="cmd"><pre><code>$kit = Read-Host 'Extracted kit folder'
+$cli = Join-Path $kit 'ifstrace.py'
+$u = "$kit/evidence/qnx-cti-upgrade/upstream/8.0.3r1/snippets"
+$common = "$u/common/system_files.custom.camera_demo"
+$board = "$u/rpi4/system_files.custom.camera_demo.rpi4"
+$start = "$u/rpi4/post_start.~30.sensor_framework"
+(Get-Item -LiteralPath $cli,$common,$board,$start).Count</code></pre></div>
+<p><strong>Check</strong> · Can the shell see the tool and all three source files?</p>
+<details><summary>Expected output</summary><pre class="output">4</pre><p>If a file is missing, check the extracted kit path before continuing.</p></details>
+</section>
+<section id="operand"><h2>Read the startup operand</h2>
+<p>The Pi 4 CTI 8.0.3r1 startup snippet contains several camera examples. Inspect physical line 29. PowerShell indexes the first line at zero.</p>
+<div class="cmd"><pre><code>(Get-Content -LiteralPath $start)[28].Trim()</code></pre></div>
+<p><strong>Observe</strong> · Which argument names the input config? Which part of that path is the partition mountpoint?</p>
+<details><summary>Compare the published command</summary><pre class="output">sensor -U 521:521 -b external -r /data/share/sensor -c /system/etc/config/sensor/sensor_demo.conf</pre><p>The argument after <code>-c</code> is the config. With the partition mounted at <code>/system</code>, look for <code>etc/config/sensor/sensor_demo.conf</code> inside it. The executable token is just <code>sensor</code>. For this review, the team explicitly requires a regular file at <code>/bin/sensor</code> relative to the partition root.</p></details>
+</section>
+<section id="trace"><h2>Trace both files</h2>
+<p>Pass the startup line, option and mountpoint to the CLI. Keep the two declaration fragments separate so their original line numbers survive. The two arrays below hold ordinary CLI arguments; PowerShell expands them at the call site.</p>
+<div class="cmd"><pre><code>$app = '--app-config', $start, '29', 'sensor:-c', '/system'
+$need = '--require-file', '/bin/sensor', '--require-app-config-evidence'
+$r = python -B $cli partition $common $board @app @need --json --html camera.html |
+    ConvertFrom-Json
+$LASTEXITCODE
+$refs = $r.app_config.refs + $r.partition_files_verified[0].refs
+$refs | ForEach-Object { '{0}:{1}' -f (Split-Path $_.file -Leaf), $_.line }</code></pre></div>
+<p><strong>Observe</strong> · Which file declares the config? Which declares the program? Open <code>camera.html</code> in your working folder and expand all three references.</p>
+<details><summary>Check your evidence chain</summary><pre class="output">0
+post_start.~30.sensor_framework:29
+system_files.custom.camera_demo.rpi4:58
+system_files.custom.camera_demo:2</pre><p>Board line 58 maps the config into the partition. Common line 2 declares the program. Startup line 29 connects the consumer to the config. Exit 0 verifies the two selected declaration requirements.</p></details>
+</section>
+<section id="omit"><h2>Omit the common fragment</h2>
+<p>Keep the same startup and requirements. Leave <code>$common</code> out of the command. This changes your evidence set without editing an upstream file.</p>
+<div class="cmd"><pre><code>$r = python -B $cli partition $board @app @need --json | ConvertFrom-Json
+$LASTEXITCODE
+$r.app_config.code
+$r.findings.code</code></pre></div>
+<p><strong>Predict before running</strong> · If the job stops, is the config missing, the program unaccounted for, or both?</p>
+<details><summary>Interpret the result</summary><pre class="output">1
+APP_CONFIG_DECLARED
+PARTITION_FILE_MISSING</pre><p>The board fragment still supplies the config. This input set cannot account for the required program. Restoring the common fragment restores its declaration evidence. The omission does not establish that a shipped image lost the binary.</p></details>
+</section>
+<section id="challenge"><h2>Try the USB case yourself</h2>
+<p>A reviewer points to line 20 and says the USB camera config is selected. Can you prove the file is declared? Can you prove this line selects it? Write down both predictions before running the strict check.</p>
+<div class="cmd"><pre><code>(Get-Content -LiteralPath $start)[19].Trim()
+$usb = '/etc/config/sensor/usb_camera.conf'
+$app[2] = '20'
+$need[1] = $usb
+$r = python -B $cli partition $common $board @app @need --json | ConvertFrom-Json
+$LASTEXITCODE
+$r.app_config.code
+$r.partition_files_verified[0].refs.line</code></pre></div>
+<p><strong>Your handoff</strong> · Write one sentence that explains all three output lines. Identify the character in the startup source that matters. What further evidence would it take to claim that the USB camera actually started?</p>
+<details><summary>Self-check after you have an answer</summary><pre class="output">#sensor -U 521:521 -r /data/share/sensor -c /system/etc/config/sensor/usb_camera.conf
+3
+APP_CONFIG_UNKNOWN
+60</pre><p>Your explanation should distinguish the declaration on board line 60 from the commented example on startup line 20. The strict job needs a verified command operand. To investigate runtime behavior, inspect the assembled image from a licensed SDK build and observe the selected startup branch, process and sensor output on the target.</p></details>
+</section>
+</article></main>
+<footer><strong>Sources and scope</strong>
+<p>Compare the three upstream lines after the exercise. <a href="https://gitlab.com/qnx/custom-target-image-builds/raspberry-pi-4-qnx-8.0/-/blob/c0c2e0cee6ee640b8535ed04923510121fb8472b/snippets/rpi4/post_start.~30.sensor_framework#L29">Startup operand</a> · <a href="https://gitlab.com/qnx/custom-target-image-builds/raspberry-pi-4-qnx-8.0/-/blob/c0c2e0cee6ee640b8535ed04923510121fb8472b/snippets/rpi4/system_files.custom.camera_demo.rpi4#L58">Board declaration</a> · <a href="https://gitlab.com/qnx/custom-target-image-builds/raspberry-pi-4-qnx-8.0/-/blob/c0c2e0cee6ee640b8535ed04923510121fb8472b/snippets/common/system_files.custom.camera_demo#L2">Common declaration</a></p>
+<p>The lab uses the QNX-maintained Raspberry Pi 4 Custom Target Image, CTI 8.0.3r1, commit <code>c0c2e0cee6ee640b8535ed04923510121fb8472b</code>. QNX stages the fragments before image generation. The review checks explicit source declarations. It cannot establish the final image contents, runtime executable search path, permissions or hardware behavior. <a href="https://gitlab.com/qnx/custom-target-image-builds/raspberry-pi-4-qnx-8.0/-/blob/c0c2e0cee6ee640b8535ed04923510121fb8472b/snippets/README.md">Upstream assembly rules</a> · <a href="https://gitlab.com/qnx/custom-target-image-builds/raspberry-pi-4-qnx-8.0/-/blob/c0c2e0cee6ee640b8535ed04923510121fb8472b/LICENSE">Source license (Apache 2.0)</a></p>
+<p>The original lesson follows the step navigation and prerequisite conventions in the Google Codelabs formatting guide. <a href="https://github.com/googlecodelabs/tools/blob/873fe39d02dcbd43005a5c44f6310595d6d9aa3e/FORMAT-GUIDE.md">Pinned format reference</a> · <a href="https://github.com/googlecodelabs/tools/blob/873fe39d02dcbd43005a5c44f6310595d6d9aa3e/LICENSE">Repository license (Apache 2.0)</a></p></footer>
+<script>
+
+for (const box of document.querySelectorAll(".cmd")) {
+  const code = box.querySelector("code");
+  const bar = document.createElement("div");
+  bar.className = "bar"; bar.textContent = "PowerShell";
+  const button = document.createElement("button");
+  button.type = "button"; button.textContent = "Copy commands";
+  button.setAttribute("aria-label", "Copy commands for " + box.closest("section").querySelector("h2").textContent);
+  bar.append(button); box.prepend(bar);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      const range = document.createRange(); range.selectNodeContents(code);
+      const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      button.textContent = "Selected · copy manually";
+    }
+  });
+}
+</script>
+</body></html>

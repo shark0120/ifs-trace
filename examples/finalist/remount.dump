@@ -1,0 +1,6 @@
+Offset Size Entry Name
+0 50 ---- Image-header mountpoint=/tickletrunk
+100 2000 ---- helloworld
+2100 ad000 ---- libc.so.6
+b0100 1e000 ---- libgcc_s.so.1
+ce100 44 ---- Image-trailer

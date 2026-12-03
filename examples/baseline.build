@@ -1,0 +1,13 @@
+# x86_64 lab image. Run mkifs from this project's directory.
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot LD_LIBRARY_PATH=/proc/boot procnto-smp-instr
+}
+[+script] .script = {
+    display_msg Starting the lab image
+    /proc/boot/slogger2
+}
+slogger2
+libc.so.6
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+/etc/telemetry.conf=examples/payload/telemetry.conf

@@ -1,0 +1,13 @@
+Offset     Size  Name
+        0      100  Startup-header flags1=0x1
+      100     8000  startup.*
+     8100       60  Image-header mountpoint=/
+     8160      200  Image-directory
+     ----     ----  Root-dirent
+     8400       80  proc/boot/.script
+     9000    50000  proc/boot/procnto-smp-instr
+    59000    24000  proc/boot/slogger2
+    7d000    60000  proc/boot/libc.so.6
+    dd000    12000  usr/lib/ldqnx-64.so.2
+    ef000        c  etc/telemetry.conf
+Checksums: image=0xaabbccdd startup=0x01020304

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+sdk-runs/
+evidence/qnx-ftbu3/local/
+evidence/qnx-rpi5/local/
+evidence/qnx-cti-upgrade/local/
+evidence/link-targets/local/
+evidence/finalist/local/
+judge-runs/
+*.ifs
+*.sym
+HANDOFF.md
+submission/owner-checklist.md

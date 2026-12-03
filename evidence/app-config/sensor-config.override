@@ -1,0 +1,2 @@
+# Locally authored ambiguity control. Independent declaration of the same target.
+[type=file] etc/config/sensor/sensor_demo.conf=local/other-sensor.conf

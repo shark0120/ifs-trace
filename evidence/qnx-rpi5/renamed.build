@@ -1,0 +1,10 @@
+[+script] init = {
+    ksh /boot/health.sh
+    ksh /boot/extra.sh
+}
+/etc/health.sh = {
+echo ready
+}
+/boot/extra.sh = {
+echo ready
+}

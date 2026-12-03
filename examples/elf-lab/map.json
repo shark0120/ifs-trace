@@ -1,0 +1,7 @@
+{
+  "search_dirs": ["/lab"],
+  "objects": {
+    "/lab/report.so": {"readelf": "consumer.dynamic"},
+    "/lab/libstatus.so.1": {"readelf": "provider.dynamic", "expect_soname": "libstatus.so.1"}
+  }
+}

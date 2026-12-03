@@ -1,0 +1,3 @@
+# Normalized facts from the author's partial readelf -d output, QNX From The Board Up #3.
+0x1 (NEEDED) Shared library: [libc.so.6]
+0x1 (NEEDED) Shared library: [libgcc_s.so.1]
